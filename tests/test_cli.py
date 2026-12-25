@@ -1,0 +1,28 @@
+import json, subprocess, sys, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CLITest(unittest.TestCase):
+    def run_cmd(self, args):
+        return subprocess.run(
+            [sys.executable, "tensordeltacarto.py", *args],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+        )
+
+    def test_positive(self):
+        r = self.run_cmd(["--demo", "good"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(json.loads(r.stdout)["pass"])
+
+    def test_negative(self):
+        r = self.run_cmd(["--demo", "frozen-bug"])
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertFalse(json.loads(r.stdout)["pass"])
+
+    def test_invalid_input(self):
+        r = self.run_cmd(["--demo", "invalid"])
+        self.assertEqual(r.returncode, 2, r.stderr)

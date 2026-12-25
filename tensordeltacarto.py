@@ -1,0 +1,181 @@
+"""CPU exact local floating checkpoint delta audit with protected prefixes."""
+
+import math
+
+
+def compare(before, after, protect=(), max_chunk=262144, allow_change=None):
+    import torch
+    from safetensors import safe_open
+
+    if type(max_chunk) is not int or max_chunk < 1:
+        raise ValueError("positive chunk size required")
+    if any(not isinstance(p, str) or not p for p in protect):
+        raise ValueError("nonempty prefixes required")
+    if allow_change is not None and (
+        not isinstance(allow_change, (list, tuple))
+        or any(not isinstance(p, str) or not p for p in allow_change)
+    ):
+        raise ValueError("allow_change must contain nonempty prefixes")
+    rows = []
+    issues = []
+    with (
+        safe_open(str(before), framework="pt", device="cpu") as a,
+        safe_open(str(after), framework="pt", device="cpu") as b,
+    ):
+        ka, kb = set(a.keys()), set(b.keys())
+        for p in protect:
+            if not any(k.startswith(p) for k in ka):
+                issues.append({"prefix": p, "type": "unmatched_protected_prefix"})
+        if allow_change is not None:
+            for p in allow_change:
+                if not any(k.startswith(p) for k in ka):
+                    issues.append({"prefix": p, "type": "unmatched_allow_prefix"})
+        for k in sorted(ka | kb):
+            protected = any(k.startswith(p) for p in protect)
+            r = {"tensor": k, "protected": protected}
+            if k not in ka or k not in kb:
+                r["status"] = "added" if k not in ka else "missing"
+                issues.append({"tensor": k, "type": r["status"]})
+                rows.append(r)
+                continue
+            x, y = a.get_slice(k), b.get_slice(k)
+            shape = x.get_shape()
+            if shape != y.get_shape() or x.get_dtype() != y.get_dtype():
+                r["status"] = "shape_or_dtype_changed"
+                issues.append({"tensor": k, "type": r["status"]})
+                rows.append(r)
+                continue
+            if x.get_dtype() not in ("F16", "F32", "F64", "BF16"):
+                r["status"] = "unsupported_dtype"
+                issues.append({"tensor": k, "type": r["status"]})
+                rows.append(r)
+                continue
+            total = math.prod(shape)
+            count = 0
+            sumd = 0.0
+            sumx = 0.0
+            mx = 0.0
+            finite = True
+            row = math.prod(shape[1:]) if shape else 1
+            if row > max_chunk:
+                raise ValueError("single axis-0 row exceeds max_chunk: " + k)
+
+            def blocks():
+                if not shape:
+                    yield a.get_tensor(k), b.get_tensor(k)
+                else:
+                    step = max(1, max_chunk // max(row, 1))
+                    for i in range(0, shape[0], step):
+                        yield x[i : i + step], y[i : i + step]
+
+            for v, w in blocks():
+                if v.numel() == 0:
+                    continue
+                if not bool(torch.isfinite(v).all() and torch.isfinite(w).all()):
+                    finite = False
+                    break
+                count += int((v != w).sum())
+                v = v.double()
+                w = w.double()
+                delta = w - v
+                sumd += float((delta * delta).sum())
+                sumx += float((v * v).sum())
+                mx = max(mx, float(delta.abs().max()))
+            if not finite or not all(math.isfinite(v) for v in (sumd, sumx, mx)):
+                r["status"] = "nonfinite_or_overflow"
+                issues.append({"tensor": k, "type": r["status"]})
+            else:
+                rel = math.sqrt(sumd) / math.sqrt(sumx) if sumx else None
+                r.update(
+                    status="changed" if count else "unchanged",
+                    elements=total,
+                    changed=count,
+                    max_abs=mx,
+                    rms=math.sqrt(sumd / total) if total else 0.0,
+                    relative_l2=rel if rel is not None and math.isfinite(rel) else None,
+                )
+                if protected and count:
+                    issues.append({"tensor": k, "type": "protected_changed"})
+                if (
+                    count
+                    and allow_change is not None
+                    and not any(k.startswith(p) for p in allow_change)
+                ):
+                    issues.append({"tensor": k, "type": "change_outside_allowlist"})
+            rows.append(r)
+    groups = {}
+    for row in rows:
+        prefix = row["tensor"].split(".")[0]
+        g = groups.setdefault(
+            prefix,
+            {
+                "group": prefix,
+                "tensors": 0,
+                "measured_elements": 0,
+                "changed_elements": 0,
+                "unmeasured_tensors": 0,
+                "max_abs": 0.0,
+            },
+        )
+        g["tensors"] += 1
+        if "elements" in row:
+            g["measured_elements"] += row["elements"]
+            g["changed_elements"] += row["changed"]
+            g["max_abs"] = max(g["max_abs"], row["max_abs"])
+        else:
+            g["unmeasured_tensors"] += 1
+    return {
+        "pass": not issues,
+        "tensors": rows,
+        "issues": issues,
+        "groups": list(groups.values()),
+    }
+
+
+def demo(mode):
+    import torch, tempfile
+    from pathlib import Path
+    from safetensors.torch import save_file
+
+    with tempfile.TemporaryDirectory() as d:
+        a = Path(d) / "a.safetensors"
+        b = Path(d) / "b.safetensors"
+        x = {
+            "backbone.weight": torch.arange(12, dtype=torch.float32).reshape(3, 4),
+            "head.weight": torch.ones(2, 4),
+        }
+        y = {k: v.clone() for k, v in x.items()}
+        y["head.weight"][0, 0] += 0.25
+        if mode == "frozen-bug":
+            y["backbone.weight"][1, 1] += 0.5
+        save_file(x, a)
+        save_file(y, b)
+        return compare(a, b, ["backbone."], max_chunk=4, allow_change=["head."])
+
+
+def main(argv=None):
+    import argparse, json, sys
+
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("before", nargs="?")
+    p.add_argument("after", nargs="?")
+    p.add_argument("--protect", action="append", default=[])
+    p.add_argument("--allow-change", action="append", default=None)
+    p.add_argument("--demo", choices=["good", "frozen-bug"])
+    a = p.parse_args(argv)
+    try:
+        if a.demo:
+            r = demo(a.demo)
+        else:
+            if not a.before or not a.after:
+                raise ValueError("provide two local safetensors files or --demo")
+            r = compare(a.before, a.after, a.protect, allow_change=a.allow_change)
+        print(json.dumps(r, indent=2, allow_nan=False))
+        return int(not r["pass"])
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,44 @@
+{
+  "pass": true,
+  "tensors": [
+    {
+      "tensor": "backbone.weight",
+      "protected": true,
+      "status": "unchanged",
+      "elements": 12,
+      "changed": 0,
+      "max_abs": 0.0,
+      "rms": 0.0,
+      "relative_l2": 0.0
+    },
+    {
+      "tensor": "head.weight",
+      "protected": false,
+      "status": "changed",
+      "elements": 8,
+      "changed": 1,
+      "max_abs": 0.25,
+      "rms": 0.08838834764831845,
+      "relative_l2": 0.08838834764831843
+    }
+  ],
+  "issues": [],
+  "groups": [
+    {
+      "group": "backbone",
+      "tensors": 1,
+      "measured_elements": 12,
+      "changed_elements": 0,
+      "unmeasured_tensors": 0,
+      "max_abs": 0.0
+    },
+    {
+      "group": "head",
+      "tensors": 1,
+      "measured_elements": 8,
+      "changed_elements": 1,
+      "unmeasured_tensors": 0,
+      "max_abs": 0.25
+    }
+  ]
+}
