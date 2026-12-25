@@ -9,6 +9,9 @@ def compare(before, after, protect=(), max_chunk=262144, allow_change=None):
 
     if type(max_chunk) is not int or max_chunk < 1:
         raise ValueError("positive chunk size required")
+    if isinstance(protect, (str, bytes)) or protect is None:
+        raise ValueError("protect requires a collection of prefixes")
+    protect = tuple(protect)
     if any(not isinstance(p, str) or not p for p in protect):
         raise ValueError("nonempty prefixes required")
     if allow_change is not None and (
@@ -133,8 +136,10 @@ def compare(before, after, protect=(), max_chunk=262144, allow_change=None):
 
 
 def demo(mode):
-    import torch, tempfile
+    import tempfile
     from pathlib import Path
+
+    import torch
     from safetensors.torch import save_file
 
     with tempfile.TemporaryDirectory() as d:
@@ -153,10 +158,19 @@ def demo(mode):
         return compare(a, b, ["backbone."], max_chunk=4, allow_change=["head."])
 
 
+__version__ = "0.2.1"
+
+
 def main(argv=None):
-    import argparse, json, sys
+    import argparse
+    import json
+    import sys
 
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--version", action="version", version=f"tensordeltacarto {__version__}")
+    output = p.add_mutually_exclusive_group()
+    output.add_argument("--summary", action="store_true", help="Print a one-line verdict")
+    output.add_argument("--json", action="store_true", help="Print the full JSON report (default)")
     p.add_argument("before", nargs="?")
     p.add_argument("after", nargs="?")
     p.add_argument("--protect", action="append", default=[])
@@ -165,12 +179,20 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         if a.demo:
+            if a.before or a.after or a.protect or a.allow_change is not None:
+                raise ValueError("use --demo alone or supply file paths and policy flags")
             r = demo(a.demo)
         else:
             if not a.before or not a.after:
                 raise ValueError("provide two local safetensors files or --demo")
             r = compare(a.before, a.after, a.protect, allow_change=a.allow_change)
-        print(json.dumps(r, indent=2, allow_nan=False))
+        if a.summary:
+            verdict = "PASS" if r["pass"] else "REVIEW"
+            print(
+                f"{verdict}  tensors={len(r['tensors'])}  changes={sum(g['changed_elements'] for g in r['groups'])}  issues={len(r['issues'])}"
+            )
+        else:
+            print(json.dumps(r, indent=2, allow_nan=False))
         return int(not r["pass"])
     except Exception as e:
         print(f"error: {e}", file=sys.stderr)

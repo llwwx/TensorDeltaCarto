@@ -1,227 +1,27 @@
-<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
-  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="504pt" viewBox="0 0 864 504" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
-  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-   <cc:Work>
-    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-20T14:43:14.085252</dc:date>
-    <dc:format>image/svg+xml</dc:format>
-    <dc:creator>
-     <cc:Agent>
-      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
-     </cc:Agent>
-    </dc:creator>
-   </cc:Work>
-  </rdf:RDF>
- </metadata>
- <defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
- </defs>
- <g id="figure_1">
-  <g id="patch_1">
-   <path d="M 0 504
-L 864 504
-L 864 0
-L 0 0
-z
-" style="fill: #f2f5f4"/>
-  </g>
-  <g id="patch_2">
-   <path d="M 47.52 427.392
-L 540 427.392
-Q 551.232 427.392 551.232 420.84
-L 551.232 138.6
-Q 551.232 132.048 540 132.048
-L 47.52 132.048
-Q 36.288 132.048 36.288 138.6
-L 36.288 420.84
-Q 36.288 427.392 47.52 427.392
-z
-" style="fill: #ffffff; stroke: #d8e3e1; stroke-linejoin: miter"/>
-  </g>
-  <g id="patch_3">
-   <path d="M 572.832 427.392
-L 816.48 427.392
-Q 827.712 427.392 827.712 420.84
-L 827.712 138.6
-Q 827.712 132.048 816.48 132.048
-L 572.832 132.048
-Q 561.6 132.048 561.6 138.6
-L 561.6 420.84
-Q 561.6 427.392 572.832 427.392
-z
-" style="fill: #ffffff; stroke: #d8e3e1; stroke-linejoin: miter"/>
-  </g>
-  <g id="axes_1">
-   <g id="patch_4">
-    <path d="M 103.68 375.48
-L 501.12 375.48
-L 501.12 199.08
-L 103.68 199.08
-z
-" style="fill: #ffffff"/>
-   </g>
-   <g id="matplotlib.axis_1">
-    <g id="xtick_1">
-     <g id="line2d_1"/>
-     <g id="text_1">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="103.68" y="387.338281" transform="rotate(-0 103.68 387.338281)">0.0</text>
-     </g>
-    </g>
-    <g id="xtick_2">
-     <g id="line2d_2"/>
-     <g id="text_2">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="162.56" y="387.338281" transform="rotate(-0 162.56 387.338281)">0.1</text>
-     </g>
-    </g>
-    <g id="xtick_3">
-     <g id="line2d_3"/>
-     <g id="text_3">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="221.44" y="387.338281" transform="rotate(-0 221.44 387.338281)">0.2</text>
-     </g>
-    </g>
-    <g id="xtick_4">
-     <g id="line2d_4"/>
-     <g id="text_4">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="280.32" y="387.338281" transform="rotate(-0 280.32 387.338281)">0.3</text>
-     </g>
-    </g>
-    <g id="xtick_5">
-     <g id="line2d_5"/>
-     <g id="text_5">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="339.2" y="387.338281" transform="rotate(-0 339.2 387.338281)">0.4</text>
-     </g>
-    </g>
-    <g id="xtick_6">
-     <g id="line2d_6"/>
-     <g id="text_6">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="398.08" y="387.338281" transform="rotate(-0 398.08 387.338281)">0.5</text>
-     </g>
-    </g>
-    <g id="xtick_7">
-     <g id="line2d_7"/>
-     <g id="text_7">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="456.96" y="387.338281" transform="rotate(-0 456.96 387.338281)">0.6</text>
-     </g>
-    </g>
-    <g id="text_8">
-     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="302.4" y="402.744062" transform="rotate(-0 302.4 402.744062)">Max absolute delta (changed / measured)</text>
-    </g>
-   </g>
-   <g id="matplotlib.axis_2">
-    <g id="ytick_1">
-     <g id="line2d_8">
-      <path d="M 103.68 232.360946
-L 501.12 232.360946
-" clip-path="url(#p2f24b122fb)" style="fill: none; stroke: #d8e3e1; stroke-width: 0.8; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_9"/>
-     <g id="text_9">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="100.18" y="236.540087" transform="rotate(-0 100.18 236.540087)">backbone</text>
-     </g>
-    </g>
-    <g id="ytick_2">
-     <g id="line2d_10">
-      <path d="M 103.68 342.199054
-L 501.12 342.199054
-" clip-path="url(#p2f24b122fb)" style="fill: none; stroke: #d8e3e1; stroke-width: 0.8; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_11"/>
-     <g id="text_10">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="100.18" y="346.378194" transform="rotate(-0 100.18 346.378194)">head</text>
-     </g>
-    </g>
-   </g>
-   <g id="patch_5">
-    <path d="M 103.68 207.098182
-L 398.08 207.098182
-L 398.08 257.623711
-L 103.68 257.623711
-z
-" clip-path="url(#p2f24b122fb)" style="fill: #c64c45"/>
-   </g>
-   <g id="patch_6">
-    <path d="M 103.68 316.936289
-L 250.88 316.936289
-L 250.88 367.461818
-L 103.68 367.461818
-z
-" clip-path="url(#p2f24b122fb)" style="fill: #147d75"/>
-   </g>
-   <g id="patch_7">
-    <path d="M 103.68 375.48
-L 501.12 375.48
-" style="fill: none; stroke: #d8e3e1; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="text_11">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="409.856" y="235.120321" transform="rotate(-0 409.856 235.120321)">0.50  (1/12)</text>
-   </g>
-   <g id="text_12">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="262.656" y="344.958429" transform="rotate(-0 262.656 344.958429)">0.25  (1/8)</text>
-   </g>
-  </g>
-  <g id="patch_8">
-   <path d="M 0 7.056
-L 864 7.056
-L 864 -0
-L 0 -0
-z
-" style="fill: #147d75"/>
-  </g>
-  <g id="text_13">
-   <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #147d75" x="44.064" y="33.275312" transform="rotate(-0 44.064 33.275312)">AI RELIABILITY / TensorDeltaCarto</text>
-  </g>
-  <g id="text_14">
-   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="820.8" y="32.999375" transform="rotate(-0 820.8 32.999375)">10   •   V0.2.0</text>
-  </g>
-  <g id="text_15">
-   <text style="font-weight: 700; font-size: 29px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="43.2" y="77.554188" transform="rotate(-0 43.2 77.554188)">Did the frozen backbone move?</text>
-  </g>
-  <g id="text_16">
-   <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5f727b" x="43.2" y="106.907188" transform="rotate(-0 43.2 106.907188)">Exact local SafeTensors values; no model weights loaded into an architecture.</text>
-  </g>
-  <g id="text_17">
-   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5f727b" x="43.2" y="463.919375" transform="rotate(-0 43.2 463.919375)">CONTROLLED FIXTURE  /  ACTUAL LOCAL RESULTS</text>
-  </g>
-  <g id="text_18">
-   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="820.8" y="463.919375" transform="rotate(-0 820.8 463.919375)">No model/API benchmark claims</text>
-  </g>
-  <g id="text_19">
-   <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="64.8" y="163.706844" transform="rotate(-0 64.8 163.706844)">Measured maximum |weight delta|</text>
-  </g>
-  <g id="text_20">
-   <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5f727b" x="589.248" y="163.307312" transform="rotate(-0 589.248 163.307312)">FROZEN CHANGES</text>
-  </g>
-  <g id="text_21">
-   <text style="font-weight: 700; font-size: 31px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c64c45" x="589.248" y="206.122062" transform="rotate(-0 589.248 206.122062)">1/12</text>
-  </g>
-  <g id="text_22">
-   <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="589.248" y="235.104375" transform="rotate(-0 589.248 235.104375)">Backbone element changed</text>
-  </g>
-  <g id="text_23">
-   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #147d75" x="590.976" y="282.479375" transform="rotate(-0 590.976 282.479375)">PASS</text>
-  </g>
-  <g id="text_24">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="590.976" y="304.931312" transform="rotate(-0 590.976 304.931312)">Head-only control</text>
-  </g>
-  <g id="text_25">
-   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c64c45" x="590.976" y="333.887375" transform="rotate(-0 590.976 333.887375)">FAIL</text>
-  </g>
-  <g id="text_26">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="590.976" y="356.339313" transform="rotate(-0 590.976 356.339313)">Protected prefix changed</text>
-  </g>
-  <g id="text_27">
-   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c64c45" x="590.976" y="385.295375" transform="rotate(-0 590.976 385.295375)">FAIL</text>
-  </g>
-  <g id="text_28">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="590.976" y="407.747312" transform="rotate(-0 590.976 407.747312)">Outside allowed update scope</text>
-  </g>
- </g>
- <defs>
-  <clipPath id="p2f24b122fb">
-   <rect x="103.68" y="199.08" width="397.44" height="176.4"/>
-  </clipPath>
- </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" role="img" aria-labelledby="title desc">
+<title id="title">TensorDeltaCarto · Terminal</title>
+<desc id="desc">tensordeltacarto --demo good --summary · 0 / tensordeltacarto --demo frozen-bug --summary · 1</desc>
+<defs><linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101e35"/><stop offset="1" stop-color="#080f1e"/></linearGradient><radialGradient id="a"><stop stop-color="#d7aeff" stop-opacity=".11"/><stop offset="1" stop-color="#d7aeff" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="0" width="960" height="364" rx="18" fill="url(#base)" stroke="none"/>
+<rect x="330" y="0" width="630" height="364" rx="18" fill="url(#a)" stroke="none"/>
+<g xml:space="preserve">
+<rect x="19" y="18" width="922" height="328" rx="13" fill="#080f1b" stroke="#28425e"/>
+<circle cx="44" cy="42" r="5" fill="#ee9577"/>
+<circle cx="63" cy="42" r="5" fill="#eabe71"/>
+<circle cx="82" cy="42" r="5" fill="#6dc8b6"/>
+<text x="106" y="48" text-anchor="start" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="16" font-weight="620">TensorDeltaCarto</text>
+<text x="912" y="48" text-anchor="end" fill="#adc0d5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="15" font-weight="600">Local example  /  CLI</text>
+<path d="M20 66h920" fill="none" stroke="#28425e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="43" y="99" text-anchor="start" fill="#d7aeff" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="700">$</text>
+<text x="67" y="99" text-anchor="start" fill="#edf6ff" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600">tensordeltacarto --demo good --summary</text>
+<text x="67" y="135" text-anchor="start" fill="#68e9c0" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="550">PASS  tensors=2  changes=1  issues=0</text>
+<text x="67" y="169" text-anchor="start" fill="#adc0d5" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="520">exit code 0</text>
+<text x="911" y="169" text-anchor="end" fill="#adc0d5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="16" font-weight="540">Only the head changed</text>
+<path d="M42 194h869" fill="none" stroke="#28425e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="43" y="229" text-anchor="start" fill="#d7aeff" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="700">$</text>
+<text x="67" y="229" text-anchor="start" fill="#edf6ff" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600">tensordeltacarto --demo frozen-bug --summary</text>
+<text x="67" y="265" text-anchor="start" fill="#ffae86" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="550">REVIEW  tensors=2  changes=2  issues=2</text>
+<text x="67" y="299" text-anchor="start" fill="#adc0d5" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="520">exit code 1</text>
+<text x="911" y="299" text-anchor="end" fill="#adc0d5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="16" font-weight="540">Backbone also changed</text>
+</g>
 </svg>

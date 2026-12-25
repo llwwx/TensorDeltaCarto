@@ -1,37 +1,143 @@
-# TensorDeltaCarto
+<p align="center">
+  <img src="assets/banner.svg" alt="TensorDeltaCarto · Checkpoints  /  SafeTensors" width="960">
+</p>
 
-![Actual positive/negative fixture demo](assets/demo.png)
+<h1 align="center">TensorDeltaCarto</h1>
 
-**Map exact checkpoint tensor changes and flag frozen-prefix violations.**
+<p align="center"><strong>Did any frozen weight move during fine-tuning?</strong></p>
 
-## Why
-Fine-tuning a classifier or adapter should not unexpectedly modify the rest of a frozen model. Compare actual local SafeTensors values, not just parameter names and headers.
+<p align="center"><img src="assets/badges.svg" alt="Python 3.10+ · Dependencies 3 · Version 0.2.1 · Ruff 0.17.8 · License 0BSD" width="632"></p>
 
-```sh
-python tensordeltacarto.py --demo good
-python tensordeltacarto.py --demo frozen-bug
-python tensordeltacarto.py before.safetensors after.safetensors --protect backbone.
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
+
+[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
+
+## Why TensorDeltaCarto?
+
+Both checkpoints have the same tensor names and dimensions. The negative control adds `0.5` to one of the 12 backbone values, while a permitted `0.25` update changes the head. The report separates the two changes.
+
+- A supposedly frozen backbone changes by one element.
+- A misspelled prefix protects no baseline tensor.
+- A dtype change prevents a value-by-value comparison.
+
+![The same run updates two modules](assets/concept.svg)
+
+## Quick start
+
+From the repository root, use Python 3.10+ · `torch>=2.5`, `safetensors>=0.4`, `numpy>=1.24`.
+
+On Linux and Windows, install the CPU build used by CI first. On macOS use `python -m pip install torch==2.5.1`.
+
+```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
 ```
-Compare local single-file SafeTensors on CPU using safe_open (no pickle). For shared same-shape/dtype floating tensors, measure changed elements, RMS delta, maximum absolute delta, relative L2. A protected prefix must exist in baseline and stay unchanged. Missing/added tensors, shape/dtype changes and nonfinite values are errors; unsupported non-floating tensors are flagged explicitly. Chunk along axis 0 with bounded row-size; this is a **local exact value audit**, not header-only or sampling. Does not evaluate model quality or support sharded/quantized encodings. Related [WeightDiff](https://github.com/kizuna-intelligence/weightdiff), [SafeTensors](https://github.com/safetensors/safetensors).
 
-中文：比较两个权重文件中每个张量的真实数值变化，检查冻结 backbone 或其它指定前缀是否确实保持不变。无需 GPU、不载入模型架构、不执行 pickle。
+```bash
+python -m pip install .
+tensordeltacarto --demo good --summary
+python -m tensordeltacarto --demo good --json
+```
 
-## Development
+To exercise a deliberate failure directly from the checkout, run the next command. Exit `1` is expected. Omit `--summary` for the full JSON report.
 
-Run `python -m unittest discover -s tests -v` from this directory. Install from this checkout with `python -m pip install .` to use `tensordeltacarto`. Not a published registry package. License: 0BSD.
+```bash
+python tensordeltacarto.py --demo frozen-bug --summary
+```
 
-## Release example
+![Recorded CLI output and exit codes for TensorDeltaCarto](assets/demo.svg)
 
-Actual CLI output is saved in `examples/safe-report.json` and `examples/broken-report.json`. The demos deliberately exercise positive and negative cases; these are synthetic fixtures, not performance benchmarks. Both exit codes are tested.
+[Passing report](examples/safe-report.json) · [Failing report](examples/broken-report.json) · [Original plot](assets/demo.png). Both controls use synthetic data.
 
-GitHub Actions builds the sdist and wheel on Linux, macOS and Windows (Python 3.11/3.12), installs the wheel and verifies the console entry point outside the source tree. Hosted CI has not run yet. For a local release check, use a fresh virtual environment: install `build`, run `python -m build`, then `python tools/check_release.py --install` and the tests from the repository root.
+## Integration
 
-For CPU-only installations on Linux/Windows, install the official CPU PyTorch build first: `python -m pip install --index-url https://download.pytorch.org/whl/cpu torch`, then install this checkout.
+Scan aligned floating tensors in blocks along axis 0. Count unequal elements, accumulate squared differences in float64 and report maximum absolute change, RMS and relative L2. Results are grouped by the part of each key before the first dot. Protection and allow-list rules are independent.
 
-## v0.2.0 improvements
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import torch
+from safetensors.torch import save_file
+from tensordeltacarto import compare
 
-Adds strict optional --allow-change prefix whitelist and top-level per-group exact measured/changed counts, max delta and unmeasured tensor count. Unknown allowed prefixes fail closed. `python tensordeltacarto.py a.safetensors b.safetensors --allow-change head.`. 只允许声明模块发生变化，支持分组统计，不把未测量张量当作不变。
+with TemporaryDirectory() as tmp:
+    a, b = Path(tmp) / "a.safetensors", Path(tmp) / "b.safetensors"
+    save_file({"head.w": torch.zeros(2)}, a)
+    save_file({"head.w": torch.ones(2)}, b)
+    result = compare(a, b, allow_change=["head."])
+    assert result["pass"] and result["tensors"][0]["changed"] == 2
+```
 
-### Regenerate the demonstration graphic
+For your files run `tensordeltacarto before.safetensors after.safetensors --protect backbone. --allow-change head.`. Prefixes use literal string matching.
 
-`python -m pip install matplotlib` then `python assets/render_demo.py`. The included PNG and editable SVG come from the saved local fixture reports, not invented benchmarks.
+Run the built-in control after installation. For your own integration, assert the API result in a project test.
+
+```yaml
+- name: Check TensorDeltaCarto control
+  run: python -m tensordeltacarto --demo good --summary
+```
+
+## Data contract
+
+| Field | Contract |
+|---|---|
+| `before, after` | Two local SafeTensors files. Added, missing and reshaped tensors produce issues. |
+| `max_chunk` | API limit in elements, default 262144. An entire axis-0 row must fit. |
+| `tensors` | F16, F32, F64 and BF16 are measured. A zero baseline norm gives null `relative_l2`. |
+| `groups, issues` | Counts separate measured elements from unmeasured tensors. A missing policy prefix fails the audit. |
+
+First `issues` record from the failing report
+
+```json
+{
+  "tensor": "backbone.weight",
+  "type": "protected_changed"
+}
+```
+
+## CLI reference
+
+| Argument | Behavior |
+|---|---|
+| `before after` | Provide the baseline and candidate paths together. |
+| `--protect PREFIX` | Repeat for each prefix that must stay unchanged. |
+| `--allow-change PREFIX` | When supplied, only matching names may change. Repeat for more prefixes. |
+| `--demo` | Run `good` or `frozen-bug` without supplying files. |
+| `--summary` | Print a one-line verdict and counts. |
+| `--json` | Print the full report. This is the default. |
+| `--version` | Show the release version. |
+| `-h, --help` | List options and usage. |
+
+| Exit | Meaning |
+|---|---|
+| `0` | Control passed or the requested help or version was displayed. |
+| `1` | A valid run produced findings. |
+| `2` | Invalid arguments, data or input file. |
+
+## Scope and limits
+
+This compares local single-file checkpoints. It does not load model code, evaluate predictions or reconstruct sharded or quantized models. Unsupported dtypes, nonfinite values and overflow are reported explicitly.
+
+[WeightDiff](https://github.com/kizuna-intelligence/weightdiff) · [SafeTensors](https://github.com/safetensors/safetensors)
+
+## Development and verification
+
+Use a fresh environment and a clean `dist/` directory. [CI](.github/workflows/ci.yml) covers Python 3.11 and 3.12 on Linux, Windows and macOS.
+
+```bash
+# Linux / Windows. See Quick start for macOS.
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m build
+python tools/check_release.py --install
+python -m unittest discover -s tests -v
+```
+
+The [release check](tools/check_release.py) runs the installed command from a temporary directory. To regenerate the original plot separately, install `matplotlib` and run `python assets/render_demo.py`. This writes `demo.png` and `fixture-chart.svg` under `assets/`.
+
+[Changelog](CHANGELOG.md) · [GitHub Actions](https://github.com/llwwx/TensorDeltaCarto/actions/workflows/ci.yml)
+
+## License
+
+[0BSD](LICENSE)

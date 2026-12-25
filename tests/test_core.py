@@ -1,8 +1,11 @@
-import unittest, tempfile
+import tempfile
+import unittest
 from pathlib import Path
+
 import torch
 from safetensors.torch import save_file
-from tensordeltacarto import demo, compare
+
+from tensordeltacarto import compare, demo
 
 
 class Test(unittest.TestCase):
@@ -10,15 +13,11 @@ class Test(unittest.TestCase):
         self.assertTrue(demo("good")["pass"])
 
     def test_bug(self):
-        self.assertIn(
-            "protected_changed", [x["type"] for x in demo("frozen-bug")["issues"]]
-        )
+        self.assertIn("protected_changed", [x["type"] for x in demo("frozen-bug")["issues"]])
 
     def test_metric(self):
         self.assertEqual(
-            next(x for x in demo("good")["tensors"] if x["tensor"] == "head.weight")[
-                "max_abs"
-            ],
+            next(x for x in demo("good")["tensors"] if x["tensor"] == "head.weight")["max_abs"],
             0.25,
         )
 

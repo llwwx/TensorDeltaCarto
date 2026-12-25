@@ -1,8 +1,11 @@
-import unittest, tempfile
+import tempfile
+import unittest
 from pathlib import Path
+
 import torch
 from safetensors.torch import save_file
-from tensordeltacarto import demo, compare
+
+from tensordeltacarto import compare, demo
 
 
 class V02(unittest.TestCase):
