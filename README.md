@@ -1,18 +1,12 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="TensorDeltaCarto · Checkpoints  /  SafeTensors" width="960">
-</p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
+
+<p align="center"><img src="assets/banner.svg" alt="One raised cell marks the change at backbone.weight row 1, column 1." width="960"></p>
 
 <h1 align="center">TensorDeltaCarto</h1>
 
-<p align="center"><strong>Did any frozen weight move during fine-tuning?</strong></p>
+<p align="center"><strong>Trace a checkpoint difference to its layer, row and column.</strong></p>
 
-<p align="center"><img src="assets/badges.svg" alt="Python 3.10+ · Dependencies 3 · Version 0.2.1 · Ruff 0.17.8 · License 0BSD" width="632"></p>
-
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
-
-[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
-
-**One-minute checkpoint check** · With CPU PyTorch, NumPy and SafeTensors installed, locate the largest change after a head-only update. The example accidentally edits the frozen backbone too.
+**One-minute checkpoint check** · With CPU PyTorch, NumPy and SafeTensors installed, run a head-only update that accidentally modifies a frozen weight. Ask for the two largest changes.
 
 ```bash
 python tensordeltacarto.py --demo frozen-bug --top-changes 2 --summary
@@ -24,6 +18,10 @@ REVIEW  tensors=2  changes=2  issues=2  peak=backbone.weight[1,1]  abs=0.5
 
 Exit `1`. The weight at `[1, 1]` moved from `5.0` to `5.5`. The ranking covers fully measured floating tensors only.
 
+<p align="center"><img src="assets/badges.svg" alt="Python 3.10+ · Dependencies 3 · Version 0.2.1 · Ruff 0.17.8 · License 0BSD" width="635"></p>
+
+[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
+
 ## Why TensorDeltaCarto?
 
 Both checkpoints have the same tensor names and dimensions. The negative control adds `0.5` to one of the 12 backbone values, while a permitted `0.25` update changes the head. The report separates the two changes.
@@ -32,7 +30,7 @@ Both checkpoints have the same tensor names and dimensions. The negative control
 - A misspelled prefix protects no baseline tensor.
 - A dtype change prevents a value-by-value comparison.
 
-![The same run updates two modules](assets/concept.svg)
+![The backbone moves from 5.0 to 5.5 and the head from 1.0 to 1.25.](assets/concept.svg)
 
 ## Quick start
 
@@ -56,7 +54,7 @@ To exercise a deliberate failure directly from the checkout, run the next comman
 python tensordeltacarto.py --demo frozen-bug --summary
 ```
 
-![Recorded CLI output and exit codes for TensorDeltaCarto](assets/demo.svg)
+![The third comparison adds a ranked coordinate to the review summary.](assets/demo.svg)
 
 [Passing report](examples/safe-report.json) · [Failing report](examples/broken-report.json) · [Original plot](assets/demo.png). Both controls use synthetic data.
 

@@ -1,18 +1,12 @@
-<p align="center">
-  <img src="assets/banner.zh-CN.svg" alt="TensorDeltaCarto · 模型权重  /  SafeTensors" width="960">
-</p>
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="examples/">示例</a> · <a href="tests/">测试</a></p>
+
+<p align="center"><img src="assets/banner.zh-CN.svg" alt="凸起的单元格标出主干权重坐标 (1, 1) 处的变化。" width="960"></p>
 
 <h1 align="center">TensorDeltaCarto</h1>
 
-<p align="center"><strong>微调时，冻结的权重变了吗？</strong></p>
+<p align="center"><strong>把权重快照的差异定位到具体层、行和列。</strong></p>
 
-<p align="center"><img src="assets/badges.zh-CN.svg" alt="Python 3.10+ · 运行依赖 3 · 版本 0.2.1 · Ruff 0.17.8 · 许可 0BSD" width="540"></p>
-
-<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="examples/">示例</a> · <a href="tests/">测试</a></p>
-
-[快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
-
-**一分钟检查权重，需 CPU PyTorch、NumPy 与 SafeTensors** · 原本只打算更新分类头，示例却意外修改了冻结的主干网络。用命令找到变化最大的坐标。
+**一分钟检查权重** · 装好 CPU PyTorch、NumPy 与 SafeTensors 后，复现一次误改冻结参数的分类头更新。下面的命令选取变化最大的两个坐标。
 
 ```bash
 python tensordeltacarto.py --demo frozen-bug --top-changes 2 --summary
@@ -24,6 +18,10 @@ REVIEW  tensors=2  changes=2  issues=2  peak=backbone.weight[1,1]  abs=0.5
 
 退出码为 `1`。`[1, 1]` 位置的权重从 `5.0` 变为 `5.5`。排名只覆盖完成测量的浮点张量。
 
+<p align="center"><img src="assets/badges.zh-CN.svg" alt="Python 3.10+ · 运行依赖 3 · 版本 0.2.1 · Ruff 0.17.8 · 许可 0BSD" width="531"></p>
+
+[快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
+
 ## 为什么使用 TensorDeltaCarto
 
 两个权重文件的张量名称和维度完全相同。反例给主干的 12 个值之一增加 `0.5`，分类头另有一次允许的 `0.25` 更新。报告分别列出这两处变化。
@@ -32,7 +30,7 @@ REVIEW  tensors=2  changes=2  issues=2  peak=backbone.weight[1,1]  abs=0.5
 - 保护前缀拼错，未覆盖任何基线张量。
 - 数据类型变化，无法直接逐元素比较。
 
-![同一次运行更新了两个模块](assets/concept.zh-CN.svg)
+![主干权重从 5.0 变至 5.5，分类头权重从 1.0 变至 1.25。](assets/concept.zh-CN.svg)
 
 ## 快速开始
 
@@ -56,7 +54,7 @@ python -m tensordeltacarto --demo good --json
 python tensordeltacarto.py --demo frozen-bug --summary
 ```
 
-![实测命令行输出与退出码 · TensorDeltaCarto](assets/demo.zh-CN.svg)
+![第三次比对在复核摘要里显示了最大变化坐标。](assets/demo.zh-CN.svg)
 
 [通过报告](examples/safe-report.json) · [失败报告](examples/broken-report.json) · [原始图表](assets/demo.png)。对照案例使用合成数据。
 
