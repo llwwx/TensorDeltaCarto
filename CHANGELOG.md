@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Locate the largest measured element changes with --top-changes, including original coordinates and values. Configure the element budget with --max-chunk.
+
+
 ## 0.2.1
 
 - Pin verified GitHub Actions revisions and standard runner labels.

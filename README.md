@@ -12,6 +12,18 @@
 
 [Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
 
+**One-minute checkpoint check** · With CPU PyTorch, NumPy and SafeTensors installed, locate the largest change after a head-only update. The example accidentally edits the frozen backbone too.
+
+```bash
+python tensordeltacarto.py --demo frozen-bug --top-changes 2 --summary
+```
+
+```text
+REVIEW  tensors=2  changes=2  issues=2  peak=backbone.weight[1,1]  abs=0.5
+```
+
+Exit `1`. The weight at `[1, 1]` moved from `5.0` to `5.5`. The ranking covers fully measured floating tensors only.
+
 ## Why TensorDeltaCarto?
 
 Both checkpoints have the same tensor names and dimensions. The negative control adds `0.5` to one of the 12 backbone values, while a permitted `0.25` update changes the head. The report separates the two changes.
@@ -76,6 +88,10 @@ Run the built-in control after installation. For your own integration, assert th
   run: python -m tensordeltacarto --demo good --summary
 ```
 
+### Inspect a specific coordinate
+
+Pass `top_changes=10` to `compare` or use `--top-changes 10`. JSON adds a global list sorted by decreasing absolute delta, then tensor name and row-major index. Each item includes `before`, `after` and the zero-based `index` (empty for a scalar). Summaries show just the largest change. Ties resolve identically across block sizes. A later invalid block discards that tensor’s earlier candidates. Weight values appear only when requested, so treat this output as model data.
+
 ## Data contract
 
 | Field | Contract |
@@ -102,6 +118,8 @@ First `issues` record from the failing report
 | `--protect PREFIX` | Repeat for each prefix that must stay unchanged. |
 | `--allow-change PREFIX` | When supplied, only matching names may change. Repeat for more prefixes. |
 | `--demo` | Run `good` or `frozen-bug` without supplying files. |
+| `--top-changes N` | Rank up to 100 changed elements. Zero disables coordinate output. |
+| `--max-chunk ELEMENTS` | Set the positive block limit for real files. One complete row must fit. |
 | `--summary` | Print a one-line verdict and counts. |
 | `--json` | Print the full report. This is the default. |
 | `--version` | Show the release version. |

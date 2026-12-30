@@ -12,6 +12,18 @@
 
 [快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
 
+**一分钟检查权重，需 CPU PyTorch、NumPy 与 SafeTensors** · 原本只打算更新分类头，示例却意外修改了冻结的主干网络。用命令找到变化最大的坐标。
+
+```bash
+python tensordeltacarto.py --demo frozen-bug --top-changes 2 --summary
+```
+
+```text
+REVIEW  tensors=2  changes=2  issues=2  peak=backbone.weight[1,1]  abs=0.5
+```
+
+退出码为 `1`。`[1, 1]` 位置的权重从 `5.0` 变为 `5.5`。排名只覆盖完成测量的浮点张量。
+
 ## 为什么使用 TensorDeltaCarto
 
 两个权重文件的张量名称和维度完全相同。反例给主干的 12 个值之一增加 `0.5`，分类头另有一次允许的 `0.25` 更新。报告分别列出这两处变化。
@@ -76,6 +88,10 @@ with TemporaryDirectory() as tmp:
   run: python -m tensordeltacarto --demo good --summary
 ```
 
+### 查看具体坐标
+
+给 `compare` 传入 `top_changes=10` 或使用 `--top-changes 10`。JSON 增加一份全局列表，先按绝对偏差从大到小排序，再按张量名和行优先坐标排序。每项包含 `before`、`after` 和从零开始的 `index`，标量的坐标为空列表。摘要只显示最大变化。分块大小不影响并列顺序。若后续块无效，整个张量此前的候选都会撤销。开启此选项后输出包含模型权重值，应按模型数据保管。
+
 ## 输入与输出
 
 | 字段 | 约束与含义 |
@@ -102,6 +118,8 @@ with TemporaryDirectory() as tmp:
 | `--protect PREFIX` | 可重复指定必须保持不变的前缀。 |
 | `--allow-change PREFIX` | 提供后仅允许匹配名称变化，可重复使用。 |
 | `--demo` | 选择 `good` 或 `frozen-bug`，无需提供文件。 |
+| `--top-changes N` | 列出变化最大的至多 100 个元素，设为零关闭。 |
+| `--max-chunk ELEMENTS` | 指定实际文件分块的元素数上限，必须为正且能容纳完整一行。 |
 | `--summary` | 输出一行结论和统计量。 |
 | `--json` | 输出完整报告，默认采用此格式。 |
 | `--version` | 显示版本号。 |

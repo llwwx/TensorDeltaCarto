@@ -3,10 +3,46 @@
 import math
 
 
-def compare(before, after, protect=(), max_chunk=262144, allow_change=None):
+def _coordinates(flat_index, shape):
+    coordinates = []
+    for size in reversed(shape):
+        flat_index, index = divmod(flat_index, size)
+        coordinates.append(index)
+    return coordinates[::-1]
+
+
+def _largest(rows, limit):
+    return sorted(rows, key=lambda item: (-item["absolute_delta"], item["tensor"], item["index"]))[
+        :limit
+    ]
+
+
+def _block_changes(name, shape, offset, before, after, delta, limit):
+    """Resolve boundary ties by row-major position, independent of torch.topk order."""
+    values = delta.abs().reshape(-1)
+    threshold = values.topk(limit).values[-1]
+    above = (values > threshold).nonzero().flatten().tolist()
+    tied = (values == threshold).nonzero().flatten()[: limit - len(above)].tolist()
+    left = before.reshape(-1)
+    right = after.reshape(-1)
+    return [
+        {
+            "tensor": name,
+            "index": _coordinates(offset + i, shape),
+            "absolute_delta": float(values[i]),
+            "before": float(left[i]),
+            "after": float(right[i]),
+        }
+        for i in above + tied
+    ]
+
+
+def compare(before, after, protect=(), max_chunk=262144, allow_change=None, *, top_changes=0):
     import torch
     from safetensors import safe_open
 
+    if type(top_changes) is not int or not 0 <= top_changes <= 100:
+        raise ValueError("top_changes must be an integer from 0 to 100")
     if type(max_chunk) is not int or max_chunk < 1:
         raise ValueError("positive chunk size required")
     if isinstance(protect, (str, bytes)) or protect is None:
@@ -20,6 +56,7 @@ def compare(before, after, protect=(), max_chunk=262144, allow_change=None):
     ):
         raise ValueError("allow_change must contain nonempty prefixes")
     rows = []
+    largest = []
     issues = []
     with (
         safe_open(str(before), framework="pt", device="cpu") as a,
@@ -71,23 +108,34 @@ def compare(before, after, protect=(), max_chunk=262144, allow_change=None):
                     for i in range(0, shape[0], step):
                         yield x[i : i + step], y[i : i + step]
 
+            offset = 0
+            peaks = []
             for v, w in blocks():
                 if v.numel() == 0:
                     continue
                 if not bool(torch.isfinite(v).all() and torch.isfinite(w).all()):
                     finite = False
                     break
-                count += int((v != w).sum())
+                changed = int((v != w).sum())
+                count += changed
                 v = v.double()
                 w = w.double()
                 delta = w - v
                 sumd += float((delta * delta).sum())
                 sumx += float((v * v).sum())
                 mx = max(mx, float(delta.abs().max()))
+                if top_changes and changed and math.isfinite(mx):
+                    candidates = _block_changes(
+                        k, shape, offset, v, w, delta, min(top_changes, changed)
+                    )
+                    peaks = _largest(peaks + candidates, top_changes)
+                offset += v.numel()
             if not finite or not all(math.isfinite(v) for v in (sumd, sumx, mx)):
                 r["status"] = "nonfinite_or_overflow"
                 issues.append({"tensor": k, "type": r["status"]})
             else:
+                if peaks:
+                    largest = _largest(largest + peaks, top_changes)
                 rel = math.sqrt(sumd) / math.sqrt(sumx) if sumx else None
                 r.update(
                     status="changed" if count else "unchanged",
@@ -127,15 +175,19 @@ def compare(before, after, protect=(), max_chunk=262144, allow_change=None):
             g["max_abs"] = max(g["max_abs"], row["max_abs"])
         else:
             g["unmeasured_tensors"] += 1
-    return {
+    report = {
         "pass": not issues,
         "tensors": rows,
         "issues": issues,
         "groups": list(groups.values()),
     }
 
+    if top_changes:
+        report["top_changes"] = largest
+    return report
 
-def demo(mode):
+
+def demo(mode, *, top_changes=0):
     import tempfile
     from pathlib import Path
 
@@ -155,7 +207,9 @@ def demo(mode):
             y["backbone.weight"][1, 1] += 0.5
         save_file(x, a)
         save_file(y, b)
-        return compare(a, b, ["backbone."], max_chunk=4, allow_change=["head."])
+        return compare(
+            a, b, ["backbone."], max_chunk=4, allow_change=["head."], top_changes=top_changes
+        )
 
 
 __version__ = "0.2.1"
@@ -175,21 +229,52 @@ def main(argv=None):
     p.add_argument("after", nargs="?")
     p.add_argument("--protect", action="append", default=[])
     p.add_argument("--allow-change", action="append", default=None)
+    p.add_argument(
+        "--top-changes",
+        type=int,
+        default=0,
+        metavar="N",
+        help="Show coordinates and values of the N largest measured changes (0..100)",
+    )
+    p.add_argument(
+        "--max-chunk",
+        type=int,
+        metavar="ELEMENTS",
+        help="Maximum elements per CPU block for file comparisons (default 262144)",
+    )
     p.add_argument("--demo", choices=["good", "frozen-bug"])
     a = p.parse_args(argv)
     try:
         if a.demo:
-            if a.before or a.after or a.protect or a.allow_change is not None:
+            if (
+                a.before
+                or a.after
+                or a.protect
+                or a.allow_change is not None
+                or a.max_chunk is not None
+            ):
                 raise ValueError("use --demo alone or supply file paths and policy flags")
-            r = demo(a.demo)
+            r = demo(a.demo, top_changes=a.top_changes)
         else:
             if not a.before or not a.after:
                 raise ValueError("provide two local safetensors files or --demo")
-            r = compare(a.before, a.after, a.protect, allow_change=a.allow_change)
+            r = compare(
+                a.before,
+                a.after,
+                a.protect,
+                max_chunk=a.max_chunk if a.max_chunk is not None else 262144,
+                allow_change=a.allow_change,
+                top_changes=a.top_changes,
+            )
         if a.summary:
             verdict = "PASS" if r["pass"] else "REVIEW"
+            suffix = ""
+            if r.get("top_changes"):
+                peak = r["top_changes"][0]
+                index = ",".join(str(i) for i in peak["index"])
+                suffix = f"  peak={peak['tensor']}[{index}]  abs={peak['absolute_delta']}"
             print(
-                f"{verdict}  tensors={len(r['tensors'])}  changes={sum(g['changed_elements'] for g in r['groups'])}  issues={len(r['issues'])}"
+                f"{verdict}  tensors={len(r['tensors'])}  changes={sum(g['changed_elements'] for g in r['groups'])}  issues={len(r['issues'])}{suffix}"
             )
         else:
             print(json.dumps(r, indent=2, allow_nan=False))
